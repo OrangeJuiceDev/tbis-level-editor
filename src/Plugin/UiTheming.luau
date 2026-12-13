@@ -4,12 +4,12 @@ local UiTheming = {}
 
 UiTheming.CustomStyleGuideColour = {
     Red = {
-        Dark = Color3.fromRGB(85, 0, 0),
-        Light = Color3.fromRGB(255, 85, 85)
+        Dark = Color3.fromRGB(150, 20, 20),
+        Light = Color3.fromRGB(255, 60, 60)
     },
     Green = {
-        Dark = Color3.fromRGB(0, 85, 0),
-        Light = Color3.fromRGB(85, 255, 85)
+        Dark = Color3.fromRGB(20, 150, 20),
+        Light = Color3.fromRGB(60, 255, 60)
     }
 }
 
@@ -48,10 +48,7 @@ function UiTheming.UpdateUiColour(UiElement)
     end
     
     if Utils.HasProperty(UiElement, "TextColor3") then
-        UiElement.TextColor3 = settings().Studio.Theme:GetColor(Enum.StudioStyleGuideColor.MainText)
-    end
-    if Utils.HasProperty(UiElement, "TextColor3") then
-        UiElement.TextColor3 = settings().Studio.Theme:GetColor(Enum.StudioStyleGuideColor.MainText)
+        UiElement.TextColor3 = getColour("MainText", UiElement:GetAttribute("TextColourModifier"))
     end
 end
 

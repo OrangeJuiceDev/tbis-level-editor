@@ -1,3 +1,22 @@
 # IMPORTANT INFO PLEASE READ
-The way I have set up this project is... pretty weird to say the least (if you're using the rojo project). If you don't want to use rojo, that won't be a problem. 
-PLEASE BE AWARE THAT THE TBIS LEVEL EDITOR IS EXTREMELY UNFINISHED!!!! If you would like to work on the level editor (without using rojo), please download the "tbisle development.rbxm" file, then import it into a roblox place and save that as a plugin. If you just want to use the extremely unfinished version as it is without making any changes to it, please download the "TUNNELER But it sucks level editor.rbxmx" and then in roblox studio, go to Plugins->Plugings Folder and put the .rbxmx file that you downloaded there.
+
+This is the level editor for [Tunneler but it sucks](https://github.com/OJ-Developer/Tunneler-but-it-sucks)
+
+PLEASE BE AWARE THAT THE TBIS LEVEL EDITOR IS EXTREMELY UNFINISHED!!!!
+
+## Installation
+
+To install the plugin, please download the `tbisle.rbxm` file. Then, in roblox
+studio, select `Plugins->Plugings Folder` and put the file that you downloaded in
+the location your file browser has now opened into.
+
+## Other notes
+
+* I would highly recommend that you all of your Tunneler but it sucks level editing
+on Tunneler but it sucks itself so that you can actually playtest what you are making.
+Instructions on how to download Tunneler but it sucks can be found on
+[it's github page](https://github.com/OJ-Developer/Tunneler-but-it-sucks)
+* If you would like to modify the plugin but don't use rojo, you should be able
+to find the files in `PluginDebugService->user_tbisle.rbxml->tbis-level-editor`
+inside of the roblox studio explorer. (Note that you will need to have
+`Pluggin Debugging Enabled` enabled in your studio settings)

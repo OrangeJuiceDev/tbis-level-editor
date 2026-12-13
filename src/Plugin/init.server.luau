@@ -1,4 +1,5 @@
 local RunService = game:GetService("RunService")
+local ScriptEditorService = game:GetService("ScriptEditorService")
 local InsertObjects = require(script.InsertObjects)
 local LevelManager = require(script.LevelManager)
 local PromptPopups = require(script.PromptPopups)
@@ -16,6 +17,7 @@ local function main()
     local insertObjectsButton = toolbar:CreateButton("Insert Objects", "Open the \"Insert Objects\" menu", "")
     local propertiesButton = toolbar:CreateButton("Properties", "Open the \"Properties\" menu", "")
     local levelManagerButton = toolbar:CreateButton("Level Manager", "Open the \"Level Manager\" menu", "")
+    local openConfigButton = toolbar:CreateButton("Open tbisle config", "Open TBISLE config", "")
 
     -- WIDGET SETUP
 
@@ -73,6 +75,15 @@ local function main()
     end)
     levelManagerButton.Click:Connect(function()
         levelManagerWidget.Enabled = not levelManagerWidget.Enabled
+    end)
+
+    -- CONFIG SETUP
+    local configScript = script.Parent.DefaultConfig:Clone()
+    configScript.Name = "TBISLE_config"
+    configScript.Parent = game:GetService("TestService")
+
+    openConfigButton.Click:Connect(function()
+        ScriptEditorService:OpenScriptDocumentAsync(configScript)
     end)
 
     -- UI THEME SETUP
