@@ -1,5 +1,6 @@
 local RunService = game:GetService("RunService")
 local ScriptEditorService = game:GetService("ScriptEditorService")
+local TestService = game:GetService("TestService")
 local InsertObjects = require(script.InsertObjects)
 local LevelManager = require(script.LevelManager)
 local PromptPopups = require(script.PromptPopups)
@@ -79,9 +80,9 @@ local function main()
     end)
 
     -- CONFIG SETUP
-    local configScript = script.Parent.DefaultConfig:Clone()
+    local configScript = TestService:FindFirstChild("TBISLE_config") or script.Parent.DefaultConfig:Clone()
     configScript.Name = "TBISLE_config"
-    configScript.Parent = game:GetService("TestService")
+    configScript.Parent = TestService
 
     openConfigButton.Click:Connect(function()
         ScriptEditorService:OpenScriptDocumentAsync(configScript)
