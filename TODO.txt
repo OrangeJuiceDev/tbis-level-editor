@@ -1,0 +1,4 @@
+- make object selection its own module so that it can be used for adding portal bumpers and other stuff
+- fix the stupid config implementation
+- viewportframes for insert element icons
+- fix some of the insertable element things
