@@ -3,6 +3,7 @@ local Selection = game:GetService("Selection")
 local UserInputService = game:GetService("UserInputService")
 local MiscData = require(script.Parent.MiscData)
 local ViewportMessages = require(script.Parent.ViewportMessages)
+
 local Properties = {}
 
 local plugin: Plugin
@@ -12,11 +13,12 @@ local gui: typeof(script.Parent.Parent.Gui.Properties)
 local propertyChangedConnections: { RBXScriptConnection } = {}
 
 local propertyTemplates: { [string]: string }
-local propertyFunctions = {}
+local propertyFunctions: { [string]: (propertyObject: Instance, indexWith: string, propertyUI: Frame) -> () } = {}
 
 local isObjectSelectionMode = false
 local selectionModeType = ""
-local selectingProperty: ObjectValue
+local selectingPropertyObject: Instance
+local selectingPropertyIndexWith: string
 
 local selectionOutline: SelectionBox = CoreGui:FindFirstChild("TBISLE_SelectionOutline") or Instance.new("SelectionBox")
 selectionOutline.Name = "TBISLE_SelectionOutline"
@@ -74,31 +76,33 @@ function updatePropertiesList()
 
 	-- create new property options
 	for _, selected in selection do
-		if not selected:FindFirstChild("Configuration") then continue end
-		if not selected:IsDescendantOf(workspace.EditingLevel) then continue end
+		if not (
+			selected:GetAttribute("ElementType")
+			or selected:FindFirstChild("Configuration")
+		) then continue end
 
 		local newCatagory = gui.Templates.Category:Clone()
 		newCatagory.Parent = gui.List
 		newCatagory.Title.Text = selected.Name
 		newCatagory.Visible = true
 
-		for _, property in selected.Configuration:GetChildren() do
-			if not property:IsA("ValueBase") then continue end
+		local elementType = selected:GetAttribute("ElementType")
+		if elementType and elementType ~= selected.Name then
+			newCatagory.Title.Text ..= ` ({elementType})`
+		end
+		createProperty("Name", "Text", selected, "Name")
 
-			local propertyType = propertyTemplates[property.name]
+		if not selected:FindFirstChild("Configuration") then continue end
+		for _, property in selected.Configuration:GetChildren() do
+			if not property:IsA("ValueBase") then return end
+
+			local propertyType = propertyTemplates[property.Name]
 			if not propertyType then
 				propertyType = propertyTemplates[property.ClassName]
 			end
+			if not propertyType then return end
 
-			if not propertyType then continue end
-
-			local propertyUI = gui.Templates:FindFirstChild(propertyType.."Property"):Clone()
-			propertyUI.Parent = gui.List
-			propertyUI.PropertyName.Text = property.Name
-			propertyUI.PropertyValue.Text = tostring(property.Value)
-			propertyUI.Visible = true
-
-			propertyFunctions[propertyType](property, propertyUI)
+			createProperty(property.Name, propertyType, property, "Value")
 		end
 	end
 
@@ -108,69 +112,78 @@ function updatePropertiesList()
 	end
 end
 
+function createProperty(name: string, propertyType: string, propertyObject: Instance, indexWith: string)
+	local propertyUI = gui.Templates:FindFirstChild(propertyType.."Property"):Clone()
+	propertyUI.Parent = gui.List
+	propertyUI.PropertyName.Text = name
+	propertyUI.PropertyValue.Text = tostring(propertyObject[indexWith])
+	propertyUI.Visible = true
+
+	propertyFunctions[propertyType](propertyObject, indexWith, propertyUI)
+end
+
 -- FUNCTIONS FOR CHANGING PROPERTIES
 
-function propertyFunctions.Bool(propertyValueObject: BoolValue, propertyUI: typeof(gui.Templates.BoolProperty))
+function propertyFunctions.Bool(propertyObject: Instance, indexWith: string, propertyUI: typeof(gui.Templates.BoolProperty))
 	table.insert(propertyChangedConnections, propertyUI.PropertyValue.MouseButton1Down:Connect(function()
-		propertyValueObject.Value = not propertyValueObject.Value
-		propertyUI.PropertyValue.Text = propertyValueObject.Value and "true" or "false"
+		propertyObject[indexWith] = not propertyObject[indexWith]
+		propertyUI.PropertyValue.Text = propertyObject[indexWith] and "true" or "false"
 	end))
 end
 
-function propertyFunctions.Int(propertyValueObject: IntValue, propertyUI: typeof(gui.Templates.IntProperty))
+function propertyFunctions.Int(propertyObject: Instance, indexWith: string, propertyUI: typeof(gui.Templates.IntProperty))
 	local prevNum
 
 	table.insert(propertyChangedConnections, propertyUI.PropertyValue.Focused:Connect(function()
 		prevNum = propertyUI.PropertyValue.Text
 	end))
 
-	table.insert(propertyChangedConnections, propertyUI.PropertyValue.FocusLost:Connect(function(enter)
-		if not enter then return end
+	table.insert(propertyChangedConnections, propertyUI.PropertyValue.FocusLost:Connect(function()
 		local number = tonumber(propertyUI.PropertyValue.Text)
 		if not number or number % 1 ~= 0 then
 			propertyUI.PropertyValue.Text = prevNum
 			return
 		end
-		propertyValueObject.Value = number
+		propertyObject[indexWith] = number
 		propertyUI.PropertyValue.Text = number
 	end))
 end
 
-function propertyFunctions.Number(propertyValueObject: NumberValue, propertyUI: typeof(gui.Templates.NumberProperty))
+function propertyFunctions.Number(propertyObject: Instance, indexWith: string, propertyUI: typeof(gui.Templates.NumberProperty))
 	local prevNum
 
 	table.insert(propertyChangedConnections, propertyUI.PropertyValue.Focused:Connect(function()
 		prevNum = propertyUI.PropertyValue.Text
 	end))
 
-	table.insert(propertyChangedConnections, propertyUI.PropertyValue.FocusLost:Connect(function(enter)
-		if not enter then return end
+	table.insert(propertyChangedConnections, propertyUI.PropertyValue.FocusLost:Connect(function()
 		local number = tonumber(propertyUI.PropertyValue.Text)
 		if not number then
 			propertyUI.PropertyValue.Text = prevNum
 			return
 		end
-		propertyValueObject.Value = number
+		propertyObject[indexWith] = number
 		propertyUI.PropertyValue.Text = number
 	end))
 end
 
-function propertyFunctions.Text(propertyValueObject: StringValue, propertyUI: typeof(gui.Templates.TextProperty))
-	table.insert(propertyChangedConnections, propertyUI.PropertyValue.FocusLost:Connect(function(enter)
-		if not enter then return end
-		propertyValueObject.Value = propertyUI.PropertyValue.Text
+function propertyFunctions.Text(propertyObject: Instance, indexWith: string, propertyUI: typeof(gui.Templates.TextProperty))
+	table.insert(propertyChangedConnections, propertyUI.PropertyValue.FocusLost:Connect(function()
+		propertyObject[indexWith] = propertyUI.PropertyValue.Text
+		updatePropertiesList() -- this is to update the name indicator when the name of something gets changed
 	end))
 end
 
 local function setupReferenceProperty(
-	propertyValueObject: ObjectValue,
+	propertyObject: Instance, indexWith: string,
 	propertyUI: Frame & { PropertyName: TextLabel, PropertyValue: TextButton },
 	modeType: string
 )
 	table.insert(propertyChangedConnections, propertyUI.PropertyValue.MouseButton1Down:Connect(function()
 		isObjectSelectionMode = true
 		selectionModeType = modeType
-		selectingProperty = propertyValueObject
+		selectingPropertyObject = propertyObject
+		selectingPropertyIndexWith = indexWith
 
 		for _, property in gui.List:GetChildren() do
 			local valueUi = property:FindFirstChild("PropertyValue")
@@ -186,28 +199,39 @@ local function setupReferenceProperty(
 
 		plugin:Activate(true)
 	end))
+
+	table.insert(propertyChangedConnections, propertyUI.PropertyValue.MouseButton2Down:Connect(function()
+		propertyObject[indexWith] = nil
+		propertyUI.PropertyValue.Text = "nil"
+	end))
 end
 
-function propertyFunctions.PartReference(propertyValueObject: ObjectValue, propertyUI: typeof(gui.Templates.PartReferenceProperty))
-	setupReferenceProperty(propertyValueObject, propertyUI, "PartReference")
+function propertyFunctions.PartReference(
+	propertyObject: Instance, indexWith: string,
+	propertyUI: typeof(gui.Templates.PartReferenceProperty)
+)
+	setupReferenceProperty(propertyObject, indexWith, propertyUI, "PartReference")
 end
 
-function propertyFunctions.ElementReference(propertyValueObject: ObjectValue, propertyUI: typeof(gui.Templates.ElementReferenceProperty))
-	setupReferenceProperty(propertyValueObject, propertyUI, "ElementReference")
+function propertyFunctions.ElementReference(
+	propertyObject: Instance, indexWith: string,
+	propertyUI: typeof(gui.Templates.ElementReferenceProperty)
+)
+	setupReferenceProperty(propertyObject, indexWith, propertyUI, "ElementReference")
 end
 
 function propertyFunctions.ActivatorElementReference(
-	propertyValueObject: ObjectValue,
+	propertyObject: Instance, indexWith: string,
 	propertyUI: typeof(gui.Templates.ActivatorElementReferenceProperty)
 )
-	setupReferenceProperty(propertyValueObject, propertyUI, "ActivatorElementReference")
+	setupReferenceProperty(propertyObject, indexWith, propertyUI, "ActivatorElementReference")
 end
 
 function propertyFunctions.ActivatableElementReference(
-	propertyValueObject: ObjectValue,
+	propertyObject: Instance, indexWith: string,
 	propertyUI: typeof(gui.Templates.ActivateableElementReferenceProperty)
 )
-	setupReferenceProperty(propertyValueObject, propertyUI, "ActivatableElementReference")
+	setupReferenceProperty(propertyObject, indexWith, propertyUI, "ActivatableElementReference")
 end
 
 -- OBJECT SELECTION FUNCTIONALITY
@@ -272,7 +296,7 @@ function onClick()
 	local target = getHover()
 	if not target then return end
 
-	selectingProperty.Value = target
+	selectingPropertyObject[selectingPropertyIndexWith] = target
 	quitSelectionMode()
 end
 
