@@ -4,6 +4,7 @@ local TestService = game:GetService("TestService")
 local InsertObjects = require(script.InsertObjects)
 local LevelManager = require(script.LevelManager)
 local PromptPopups = require(script.PromptPopups)
+local Properties = require(script.Properties)
 local UiTheming = require(script.UiTheming)
 
 if RunService:IsRunning() then return end
@@ -102,6 +103,7 @@ local function main()
 
     LevelManager.Init(plugin, levelManagerGui)
     InsertObjects.Init(plugin, insertObjectsGui)
+    Properties.Init(plugin, propertiesGui)
 
     workspace:SetAttribute("tbisleveleditor", true)
 
