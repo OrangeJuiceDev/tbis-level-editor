@@ -94,13 +94,13 @@ function updatePropertiesList()
 
 		if not selected:FindFirstChild("Configuration") then continue end
 		for _, property in selected.Configuration:GetChildren() do
-			if not property:IsA("ValueBase") then return end
+			if not property:IsA("ValueBase") then continue end
 
 			local propertyType = propertyTemplates[property.Name]
 			if not propertyType then
 				propertyType = propertyTemplates[property.ClassName]
 			end
-			if not propertyType then return end
+			if not propertyType then continue end
 
 			createProperty(property.Name, propertyType, property, "Value")
 		end
