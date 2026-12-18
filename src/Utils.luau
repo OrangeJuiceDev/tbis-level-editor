@@ -2,26 +2,6 @@ local Utils = {}
 
 -- INSTANCE UTILS
 
-function Utils.getInstancesWithProperty(haystack: {Instance}, instanceType: string, property: string, desiredPropertyValue: any)
-	local instances = {}
-	for _, part in pairs(haystack) do
-		if part:IsA(instanceType) and part[property] == desiredPropertyValue then
-			table.insert(instances, part)
-		end
-	end
-	return instances
-end
-
-function Utils.getInstancesWithAttribute(haystack: {Instance}, attribute: string, desiredAttributeValue: any)
-	local instances = {}
-	for _, part in pairs(haystack) do
-		if part:GetAttribute(attribute) == desiredAttributeValue then
-			table.insert(instances, part)
-		end
-	end
-	return instances
-end
-
 function Utils.getClosestPart(target: BasePart, haystack: {BasePart})
 	local closest = haystack[1]
 	for _, part in pairs(haystack) do
@@ -30,16 +10,6 @@ function Utils.getClosestPart(target: BasePart, haystack: {BasePart})
 		end
 	end
 	return closest
-end
-
-function Utils.getInstancesOfType(haystack: {Instance}, desiredType: string)
-	local list = {}
-	for _, v in pairs(haystack) do
-		if v:IsA(desiredType) then
-			table.insert(list, v)
-		end
-	end
-	return list
 end
 
 function Utils.getChildProperties(parentInstance: Instance, propertyName: string): {string}
@@ -208,10 +178,10 @@ end
 function Utils.FocusCamera(object: Instance)
 	local cam = workspace.CurrentCamera
 	local copy = object:Clone()
-    local group = Utils.GroupToModel(copy)
-    local cf, size = group:GetBoundingBox()
-    local dist = Utils.average(size) * 2
-    cam.CFrame = (cam.CFrame.Rotation * CFrame.new(cf.Position)) - (cam.CFrame.lookVector * dist)
+	local group = Utils.GroupToModel(copy)
+	local cf, size = group:GetBoundingBox()
+	local dist = Utils.average(size) * 2
+	cam.CFrame = (cam.CFrame.Rotation * CFrame.new(cf.Position)) - (cam.CFrame.lookVector * dist)
 	group:Destroy()
 end
 
